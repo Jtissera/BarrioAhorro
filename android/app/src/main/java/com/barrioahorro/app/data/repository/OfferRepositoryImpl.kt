@@ -72,7 +72,7 @@ class OfferRepositoryImpl @Inject constructor(
         } catch (e: IOException) {
             Result.Failure(OfferError.NoConnection)
         } catch (e: Exception) {
-            Result.Failure(OfferError.Unknown(e.message))
+            Result.Failure(OfferError.Unknown(MSG_UNEXPECTED))
         }
 
     override suspend fun deleteOffer(id: Long): Result<Unit, OfferError> =
@@ -82,7 +82,7 @@ class OfferRepositoryImpl @Inject constructor(
         } catch (e: IOException) {
             Result.Failure(OfferError.NoConnection)
         } catch (e: Exception) {
-            Result.Failure(OfferError.Unknown(e.message))
+            Result.Failure(OfferError.Unknown(MSG_UNEXPECTED))
         }
 
     override suspend fun finishOffer(id: Long): Result<Unit, OfferError> =
@@ -92,7 +92,7 @@ class OfferRepositoryImpl @Inject constructor(
         } catch (e: IOException) {
             Result.Failure(OfferError.NoConnection)
         } catch (e: Exception) {
-            Result.Failure(OfferError.Unknown(e.message))
+            Result.Failure(OfferError.Unknown(MSG_UNEXPECTED))
         }
 
     override suspend fun uploadPhoto(bytes: ByteArray): Result<String, OfferError> {
@@ -109,12 +109,14 @@ class OfferRepositoryImpl @Inject constructor(
                     when (response.code()) {
                         HTTP_FORBIDDEN -> response.toError("")
                         HTTP_BAD_REQUEST, HTTP_UNSUPPORTED_MEDIA_TYPE -> OfferError.Rejected("La foto debe ser JPEG, PNG o WebP")
-                        else -> OfferError.Unknown("HTTP ${response.code()}")
+                        else -> OfferError.Unknown(MSG_SERVER_PROBLEM)
                     },
                 )
             }
         } catch (e: IOException) {
             Result.Failure(OfferError.NoConnection)
+        } catch (e: Exception) {
+            Result.Failure(OfferError.Unknown(MSG_UNEXPECTED))
         }
     }
 
@@ -124,12 +126,12 @@ class OfferRepositoryImpl @Inject constructor(
             if (response.isSuccessful) {
                 Result.Success(response.body() ?: emptyList())
             } else {
-                Result.Failure(response.toError("Error al obtener ofertas (${response.code()})"))
+                Result.Failure(response.toError("No pudimos cargar tus ofertas"))
             }
         } catch (e: IOException) {
             Result.Failure(OfferError.NoConnection)
         } catch (e: Exception) {
-            Result.Failure(OfferError.Unknown(e.message))
+            Result.Failure(OfferError.Unknown(MSG_UNEXPECTED))
         }
     }
 
@@ -145,7 +147,7 @@ class OfferRepositoryImpl @Inject constructor(
         } catch (e: IOException) {
             Result.Failure(OfferError.NoConnection)
         } catch (e: Exception) {
-            Result.Failure(OfferError.Unknown(e.message))
+            Result.Failure(OfferError.Unknown(MSG_UNEXPECTED))
         }
 
     override suspend fun getOfferValidations(id: Long): Result<OfferValidationSummaryDto, OfferError> =
@@ -160,7 +162,7 @@ class OfferRepositoryImpl @Inject constructor(
         } catch (e: IOException) {
             Result.Failure(OfferError.NoConnection)
         } catch (e: Exception) {
-            Result.Failure(OfferError.Unknown(e.message))
+            Result.Failure(OfferError.Unknown(MSG_UNEXPECTED))
         }
 
     // ---- helpers ----
@@ -168,7 +170,7 @@ class OfferRepositoryImpl @Inject constructor(
     private fun Response<OfferCreatedDto>.toResult(): Result<Long, OfferError> {
         val body = body()
         if (isSuccessful && body != null) return Result.Success(body.id)
-        return Result.Failure(toError("Error del servidor (${code()})"))
+        return Result.Failure(toError(MSG_SERVER_PROBLEM))
     }
 
     private fun Response<*>.toError(default: String): OfferError {
@@ -186,7 +188,7 @@ class OfferRepositoryImpl @Inject constructor(
         Result.Failure(
             when (this) {
                 is IOException -> OfferError.NoConnection
-                else -> OfferError.Unknown(message)
+                else -> OfferError.Unknown(MSG_UNEXPECTED)
             },
         )
 

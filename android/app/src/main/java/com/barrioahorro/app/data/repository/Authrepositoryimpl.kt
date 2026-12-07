@@ -12,6 +12,7 @@ import com.barrioahorro.app.domain.model.SessionRefreshResult
 import com.barrioahorro.app.domain.model.UserType
 import com.barrioahorro.app.domain.repository.IAuthRepository
 import com.barrioahorro.app.domain.repository.Result
+import org.json.JSONObject
 import retrofit2.Response
 import java.io.IOException
 import javax.inject.Inject
@@ -74,16 +75,24 @@ class AuthRepositoryImpl @Inject constructor(
         )
     }
 
-    private fun mapHttpError(httpCode: Int, errorBody: String?): AuthError = when (httpCode) {
-        HTTP_UNAUTHORIZED -> AuthError.InvalidCredentials
-        HTTP_CONFLICT -> AuthError.EmailAlreadyExists
-        else -> AuthError.Unknown(message = "Error del servidor ($httpCode): ${errorBody.orEmpty().take(200)}")
+    private fun mapHttpError(httpCode: Int, errorBody: String?): AuthError {
+        // El backend responde { "error": "mensaje claro" }: se muestra tal cual en los 4xx.
+        val serverMessage = runCatching { JSONObject(errorBody.orEmpty()).optString("error") }
+            .getOrNull()
+            ?.takeIf { it.isNotBlank() }
+        return when {
+            httpCode == HTTP_UNAUTHORIZED -> AuthError.InvalidCredentials
+            httpCode == HTTP_CONFLICT -> AuthError.EmailAlreadyExists
+            httpCode in 400..499 -> AuthError.Unknown(message = serverMessage ?: "Revisá los datos e intentá de nuevo.")
+            else -> AuthError.Unknown(message = MSG_SERVER_PROBLEM)
+        }
     }
+
     private fun Throwable.toAuthResult(): Result<AuthSession, AuthError> =
         Result.Failure(
             when (this) {
                 is IOException -> AuthError.NoConnection
-                else -> AuthError.Unknown(message = message)
+                else -> AuthError.Unknown(message = MSG_UNEXPECTED)
             },
         )
 

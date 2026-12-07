@@ -65,7 +65,7 @@ class LocationRepositoryImpl @Inject constructor(
             else -> AddressError.NotFound
         }
         HTTP_SERVICE_UNAVAILABLE -> AddressError.ServiceUnavailable
-        else -> AddressError.Unknown(message = "Error del servidor ($httpCode)")
+        else -> AddressError.Unknown(message = MSG_SERVER_PROBLEM)
     }
 
     private fun parseErrorCode(rawErrorBody: String?): String? =
@@ -76,7 +76,7 @@ class LocationRepositoryImpl @Inject constructor(
         Result.Failure(
             when (this) {
                 is IOException -> AddressError.NoConnection
-                else -> AddressError.Unknown(message = message)
+                else -> AddressError.Unknown(message = MSG_UNEXPECTED)
             },
         )
 
@@ -101,7 +101,7 @@ class LocationRepositoryImpl @Inject constructor(
             },
             onFailure = {
                 Result.Failure(
-                    if (it is IOException) AddressError.NoConnection else AddressError.Unknown(message = it.message),
+                    if (it is IOException) AddressError.NoConnection else AddressError.Unknown(message = MSG_UNEXPECTED),
                 )
             },
         )
@@ -115,4 +115,3 @@ class LocationRepositoryImpl @Inject constructor(
         exact = exact,
     )
 }
-
