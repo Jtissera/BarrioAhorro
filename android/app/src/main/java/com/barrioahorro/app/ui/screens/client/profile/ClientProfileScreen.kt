@@ -1,6 +1,5 @@
 package com.barrioahorro.app.ui.screens.client.profile
 
-import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,7 +48,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -81,16 +79,14 @@ fun ClientProfileScreen(
     onEditLocation: () -> Unit,
     onLogout: () -> Unit,
     isLoggingOut: Boolean,
+    onPointsDetail: () -> Unit,
     viewModel: ClientProfileViewModel = hiltViewModel(),
     onMyTickets: () -> Unit = {}
 ){
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
 
     // Puntos y contadores cambian al publicar, reseñar o comentar: se recargan al volver.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
-
-    fun comingSoon(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
     Column(Modifier.fillMaxSize().background(Cream).statusBarsPadding()) {
         ToldoConFranjas(stripes = 18, height = 12.dp, altColor = Cream)
@@ -122,7 +118,7 @@ fun ClientProfileScreen(
 
                     PointsCard(
                         points = state.points,
-                        onClick = { comingSoon("Próximamente vas a poder ver el detalle de tus puntos") },
+                        onClick = onPointsDetail,
                     )
 
                     Card(

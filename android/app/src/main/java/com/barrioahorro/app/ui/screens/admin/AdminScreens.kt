@@ -224,7 +224,7 @@ fun AdminDetailScreen(
                                 onClick = viewModel::approve,
                                 enabled = !state.submitting,
                                 shape = RoundedCornerShape(27.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Secondary, contentColor = OnPrimary),
+                                colors = ButtonDefaults.buttonColors(containerColor = Primary, contentColor = OnPrimary),
                                 modifier = Modifier.weight(1f).height(52.dp),
                             ) {
                                 if (state.submitting) {

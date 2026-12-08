@@ -16,6 +16,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
 // La URL sale del buildType (ver app/build.gradle.kts). Debe terminar en "/".
@@ -47,6 +48,10 @@ object NetworkModule {
             }
         }
         return OkHttpClient.Builder()
+            // Por defecto OkHttp corta a los 10 s: poco para subir fotos por datos móviles o ngrok.
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             .addInterceptor(skipNgrokWarning)
             .addInterceptor(authInterceptor)
             .addInterceptor(logging)

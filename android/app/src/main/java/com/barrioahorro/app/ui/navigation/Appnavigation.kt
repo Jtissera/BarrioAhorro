@@ -57,6 +57,7 @@ import com.barrioahorro.app.ui.screens.client.profile.MyReviewsScreen
 import com.barrioahorro.app.ui.screens.client.coupons.MyRedemptionsScreen
 import com.barrioahorro.app.ui.screens.client.coupons.RedemptionDetailScreen
 import com.barrioahorro.app.ui.screens.client.coupons.MyTicketsScreen
+import com.barrioahorro.app.ui.screens.client.profile.PointsDetailScreen
 import com.barrioahorro.app.ui.screens.client.coupons.WinningTicketScreen
 import androidx.navigation.navDeepLink
 @Composable
@@ -539,6 +540,7 @@ fun NavGraphBuilder.clientGraph(navController: NavHostController) {
             onMyRedemptions = { navController.navigate(ClientRoutes.MY_REDEMPTIONS) },
             onRedemptionsHistory = { navController.navigate(ClientRoutes.REDEMPTIONS_HISTORY) },
             onMyTickets = { navController.navigate(ClientRoutes.MY_TICKETS) },
+            onPointsDetail = { navController.navigate(ClientRoutes.POINTS_DETAIL) },
             onOpenWinnerTicket = { id -> navController.navigate(ClientRoutes.winningTicket(id)) },
             )
     }
@@ -613,6 +615,13 @@ fun NavGraphBuilder.clientGraph(navController: NavHostController) {
         com.barrioahorro.app.ui.screens.client.forum.EditPostScreen(
             onNavigateBack = { navController.popBackStack() },
             onPostSaved = { navController.popBackStack() },
+        )
+    }
+
+    composable(ClientRoutes.POINTS_DETAIL) {
+        PointsDetailScreen(
+            onBack = { navController.popBackStack() },
+            onMyTickets = { navController.navigate(ClientRoutes.MY_TICKETS) },
         )
     }
 

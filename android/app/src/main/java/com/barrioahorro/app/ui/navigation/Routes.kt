@@ -76,6 +76,7 @@ object ClientRoutes {
     const val REDEMPTIONS_HISTORY = "client/redemptions/history"
     const val REDEMPTION_DETAIL = "client/redemption/{redemptionId}"
 
+    const val POINTS_DETAIL = "client/points"
     const val MY_TICKETS = "client/tickets"
     const val WINNING_TICKET = "client/ticket/{ticketId}"
     fun winningTicket(ticketId: Long): String = "client/ticket/$ticketId"

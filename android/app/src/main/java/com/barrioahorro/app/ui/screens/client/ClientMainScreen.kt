@@ -1,4 +1,3 @@
-
 package com.barrioahorro.app.ui.screens.client
 
 import androidx.activity.compose.BackHandler
@@ -17,8 +16,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.compose.runtime.collectAsState
 import com.barrioahorro.app.ui.screens.client.coupons.CouponsTabScreen
 import com.barrioahorro.app.ui.screens.client.explore.ExploreScreen
 import com.barrioahorro.app.ui.screens.client.explore.FavoritesScreen
@@ -33,6 +30,7 @@ fun ClientMainScreen(
     onEditLocation: () -> Unit,
     onLogout: () -> Unit,
     isLoggingOut: Boolean,
+    onPointsDetail: () -> Unit,
     onCreatePost: () -> Unit = {},
     onPostClick: (Long) -> Unit = {},
     onMyPosts: () -> Unit = {},
@@ -139,6 +137,7 @@ fun ClientMainScreen(
                         onEditLocation = onEditLocation,
                         onLogout = onLogout,
                         isLoggingOut = isLoggingOut,
+                        onPointsDetail = onPointsDetail,
                     )
                 }
             }
